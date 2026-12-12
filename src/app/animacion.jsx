@@ -1,17 +1,11 @@
 // Pantalla de animaciones (demo 5)
-import { ScrollView, StyleSheet } from 'react-native';
 import DemoAnimacion from '../components/DemoAnimacion';
+import Pantalla from '../components/ui/Pantalla';
 
 export default function Animacion() {
   return (
-    <ScrollView contentContainerStyle={styles.pantalla}>
+    <Pantalla>
       <DemoAnimacion />
-    </ScrollView>
+    </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({
-  pantalla: {
-    padding: 16,
-  },
-});

@@ -1,10 +1,15 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState,useRef,useEffect } from 'react';
-import { Alert, Button, Image, Platform, StyleSheet, Text, View,Animated } from 'react-native';
+import { Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 // Librerías de los apuntes: una modifica imágenes y la otra lee archivos
 import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
-import { colores } from '../constants/colores';
+import { apartados, colores, radio } from '../constants/colores';
+import Tarjeta from './ui/Tarjeta';
+import Boton from './ui/Boton';
+
+const COLOR = apartados.imagenes.color;
 
 // Demo 2a: devuelve lo que ocupa un archivo en KB (null si no existe)
 async function tamanoEnKB(uri) {
@@ -145,65 +150,144 @@ export default function Laboratorio({ original }) {
     setProcesando(false);
   }
 
+  // Cada herramienta del laboratorio: texto, icono y qué hace al pulsarla
+  const herramientas = [
+    { titulo: 'JPEG 800 px', icono: 'image-outline', accion: () => procesar(SaveFormat.JPEG) },
+    { titulo: 'WebP 800 px', icono: 'image-outline', accion: () => procesar(SaveFormat.WEBP) },
+    { titulo: 'PNG 800 px', icono: 'image-outline', accion: () => procesar(SaveFormat.PNG) },
+    { titulo: 'Recortar cuadrado', icono: 'crop', accion: recortarCuadrado },
+    { titulo: 'Rotar 90°', icono: 'refresh', accion: () => girar('rotar') },
+    { titulo: 'Espejo', icono: 'swap-horizontal', accion: () => girar('espejo') },
+  ];
+
+  // Para resaltar en la tabla la versión que menos ocupa
+  const menorKB = tabla.length > 0 ? Math.min(...tabla.map((fila) => fila.kb ?? Infinity)) : null;
+
   // Lo que se ve en pantalla
   return (
     <View style={styles.laboratorio}>
-      <Text style={styles.subtitulo}>Procesar y convertir</Text>
+      <Tarjeta titulo="Procesar y convertir" ayuda="Se aplica a la primera imagen" icono="color-wand" color={COLOR}>
+        {/* "() => procesar(...)" significa: ejecútalo solo al pulsar el botón */}
+        <View style={styles.rejilla}>
+          {herramientas.map((h) => (
+            <Boton
+              key={h.titulo}
+              titulo={h.titulo}
+              icono={h.icono}
+              tipo="suave"
+              color={COLOR}
+              pequeno
+              deshabilitado={procesando}
+              onPress={h.accion}
+              estilo={styles.herramienta}
+            />
+          ))}
+        </View>
 
-      {/* "() => procesar(...)" significa: ejecútalo solo al pulsar el botón */}
-      <Button title="800 px en JPEG" disabled={procesando} onPress={() => procesar(SaveFormat.JPEG)} />
-      <Button title="800 px en WebP" disabled={procesando} onPress={() => procesar(SaveFormat.WEBP)} />
-      <Button title="800 px en PNG" disabled={procesando} onPress={() => procesar(SaveFormat.PNG)} />
-      <Button title="Recortar cuadrado" disabled={procesando} onPress={recortarCuadrado} />
-      <Button title="Rotar 90°" disabled={procesando} onPress={() => girar('rotar')} />
-      <Button title="Espejo" disabled={procesando} onPress={() => girar('espejo')} />
-      <Button title="Laboratorio de formatos" disabled={procesando} onPress={laboratorioDeFormatos} />
+        {/* "condición && algo" pinta ese algo solo si la condición es verdad */}
+        {procesando && (
+          <View style={styles.procesando}>
+            <Ionicons name="hourglass-outline" size={16} color={colores.textoSuave} />
+            <Text style={styles.texto}>Procesando…</Text>
+          </View>
+        )}
 
-      {/* "condición && algo" pinta ese algo solo si la condición es verdad */}
-      {procesando && <Text style={styles.texto}>Procesando…</Text>}
+        {resultado && (
+          <Animated.View style={[styles.resultado, { opacity: aparicion, transform: [{ scale: escala }] }]}>
+            <Image source={{ uri: resultado.uri }} style={styles.imagen} />
+            <View style={styles.datos}>
+              <Text style={styles.etiqueta}>{String(resultado.format).toUpperCase()}</Text>
+              <Text style={styles.texto}>{resultado.width} × {resultado.height} px</Text>
+              <Text style={styles.peso}>{resultado.kb} KB</Text>
+            </View>
+          </Animated.View>
+        )}
+      </Tarjeta>
 
-      {resultado && (
-        <Animated.View style={{ opacity: aparicion, transform: [{scale: escala}] }}>
-          <Image source={{ uri: resultado.uri }} style={styles.imagen} />
-          <Text style={styles.texto}>
-            {resultado.format} · {resultado.width} × {resultado.height} px · {resultado.kb} KB
-          </Text>
-        </Animated.View>
-      )}
+      <Tarjeta
+        titulo="Laboratorio de formatos"
+        ayuda="3 tamaños × 3 calidades: compara lo que ocupa cada versión"
+        icono="analytics"
+        color={COLOR}
+      >
+        <Boton
+          titulo="Generar la tabla"
+          icono="play"
+          color={COLOR}
+          deshabilitado={procesando}
+          onPress={laboratorioDeFormatos}
+        />
 
-      {/* "map" recorre la lista y pinta un Text por cada fila */}
-      {tabla.map((fila) => (
-        <Text key={fila.uri} style={styles.fila}>
-          {fila.format} {fila.compress} · {fila.width} × {fila.height} px · {fila.kb} KB
-        </Text>
-      ))}
+        {tabla.length > 0 && (
+          <View style={styles.tabla}>
+            <View style={[styles.filaTabla, styles.cabeceraTabla]}>
+              <Text style={[styles.celda, styles.celdaCabecera]}>Formato</Text>
+              <Text style={[styles.celda, styles.celdaCabecera]}>Calidad</Text>
+              <Text style={[styles.celda, styles.celdaAncha, styles.celdaCabecera]}>Medidas</Text>
+              <Text style={[styles.celda, styles.celdaDerecha, styles.celdaCabecera]}>Peso</Text>
+            </View>
+            {/* "map" recorre la lista y pinta una fila por cada versión */}
+            {tabla.map((fila, i) => (
+              <View key={fila.uri} style={[styles.filaTabla, i % 2 === 1 && styles.filaPar]}>
+                <Text style={styles.celda}>{String(fila.format).toUpperCase()}</Text>
+                <Text style={styles.celda}>{fila.compress}</Text>
+                <Text style={[styles.celda, styles.celdaAncha]}>{fila.width} × {fila.height}</Text>
+                <Text style={[styles.celda, styles.celdaDerecha, fila.kb === menorKB && styles.mejor]}>
+                  {fila.kb} KB
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </Tarjeta>
     </View>
   );
 }
 
 // Estilos: parecido a CSS
 const styles = StyleSheet.create({
-  laboratorio: {
-    width: '100%',
-    gap: 12,
-  },
-  subtitulo: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
+  laboratorio: { width: '100%', gap: 16 },
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  herramienta: { flexGrow: 1, flexBasis: '45%' },
+  procesando: { flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' },
+  resultado: {
+    borderRadius: radio.m,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colores.borde,
   },
   imagen: {
     width: '100%',
     height: 260,
     resizeMode: 'contain',
+    backgroundColor: colores.negro,
   },
-  texto: {
-    textAlign: 'center',
-    color: colores.textoSuave,
+  datos: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    backgroundColor: colores.superficieSuave,
   },
-  fila: {
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: colores.borde,
-  }
+  etiqueta: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colores.sobreColor,
+    backgroundColor: COLOR,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  texto: { flex: 1, color: colores.textoSuave },
+  peso: { fontSize: 15, fontWeight: '800', color: colores.texto },
+  tabla: { borderRadius: radio.m, overflow: 'hidden', borderWidth: 1, borderColor: colores.borde },
+  filaTabla: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 10 },
+  filaPar: { backgroundColor: colores.superficieSuave },
+  cabeceraTabla: { backgroundColor: colores.texto },
+  celda: { flex: 1, fontSize: 13, color: colores.texto, fontVariant: ['tabular-nums'] },
+  celdaAncha: { flex: 1.6 },
+  celdaDerecha: { textAlign: 'right' },
+  celdaCabecera: { color: colores.sobreColor, fontWeight: '700', fontSize: 12 },
+  mejor: { color: colores.exito, fontWeight: '800' },
 });

@@ -1,11 +1,18 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState } from 'react';
-import { Alert, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 // Librería de los apuntes para usar la galería y la cámara
 import * as ImagePicker from 'expo-image-picker';
 import Laboratorio from '../components/Laboratorio';
 import FichaImagen from '../components/FichaImagen';
-import { colores } from '../constants/colores';
+import Pantalla from '../components/ui/Pantalla';
+import Tarjeta from '../components/ui/Tarjeta';
+import Boton from '../components/ui/Boton';
+import Aviso from '../components/ui/Aviso';
+import { apartados, colores, radio } from '../constants/colores';
+
+const COLOR = apartados.imagenes.color;
 
 // Demo 1a · Elegir de la galería (CA b)
 export default function Imagenes() {
@@ -62,54 +69,53 @@ export default function Imagenes() {
     }
   }
 
-  // Lo que se ve en pantalla. ScrollView permite desplazarse hacia abajo
+  // Lo que se ve en pantalla. Pantalla ya permite desplazarse hacia abajo
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Button title="Elegir de la galería" onPress={elegirDeGaleria} />
-      <Button title="Hacer una foto" onPress={hacerFoto} />
+    <Pantalla>
+      <Tarjeta titulo="Elegir imágenes" ayuda="Hasta 3 de la galería, o una foto nueva" icono="images" color={COLOR}>
+        <View style={styles.fila}>
+          <Boton titulo="Galería" icono="albums-outline" color={COLOR} onPress={elegirDeGaleria} estilo={styles.flex} />
+          <Boton titulo="Cámara" icono="camera-outline" tipo="secundario" color={COLOR} onPress={hacerFoto} estilo={styles.flex} />
+        </View>
 
-      {/* "condición && algo" pinta ese algo solo si la condición es verdad */}
-      {mensaje !== '' && <Text style={styles.mensaje}>{mensaje}</Text>}
+        {/* "condición && algo" pinta ese algo solo si la condición es verdad */}
+        {mensaje !== '' && <Aviso texto={mensaje} />}
 
-      {/* Si hay imágenes (?) se pintan sus fichas; si no (:) un texto */}
-      {imagenes.length > 0 ? (
+        {/* Si hay imágenes (?) se pintan sus fichas; si no (:) un hueco vacío */}
+        {imagenes.length > 0 ? (
           <View style={styles.fila}>
             {/* "map" recorre la lista y pinta una tarjeta por imagen */}
             {imagenes.map((imagen) => (
-                <FichaImagen key={imagen.uri} imagen={imagen} />
+              <FichaImagen key={imagen.uri} imagen={imagen} />
             ))}
           </View>
-      ) : (
-          <Text>Ninguna imagen seleccionada</Text>
-      )}
+        ) : (
+          <View style={styles.vacio}>
+            <Ionicons name="image-outline" size={34} color={colores.textoTenue} />
+            <Text style={styles.textoVacio}>Ninguna imagen seleccionada</Text>
+          </View>
+        )}
+      </Tarjeta>
 
       {/* Se procesa la primera imagen; la key reinicia el laboratorio si cambia */}
       {imagenes.length > 0 && <Laboratorio key={imagenes[0].uri} original={imagenes[0]} />}
-    </ScrollView>
+    </Pantalla>
   );
 }
 
 // Estilos: parecido a CSS
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
+  fila: { flexDirection: 'row', gap: 10, width: '100%' },
+  flex: { flex: 1 },
+  vacio: {
     alignItems: 'center',
-    padding: 16,
-    gap: 12,
+    gap: 8,
+    paddingVertical: 28,
+    borderRadius: radio.m,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colores.borde,
+    backgroundColor: colores.superficieSuave,
   },
-  fila: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-  },
-  mensaje: {
-    color: colores.peligro,
-    backgroundColor: colores.peligroSuave,
-    borderColor: colores.peligro,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    textAlign: 'center',
-  },
+  textoVacio: { color: colores.textoSuave, fontSize: 14 },
 });

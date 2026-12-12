@@ -1,17 +1,11 @@
 // Pantalla de vídeo (demo 4)
-import { ScrollView, StyleSheet } from 'react-native';
 import DemoVideo from '../components/DemoVideo';
+import Pantalla from '../components/ui/Pantalla';
 
 export default function Video() {
   return (
-    <ScrollView contentContainerStyle={styles.pantalla}>
+    <Pantalla>
       <DemoVideo />
-    </ScrollView>
+    </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({
-  pantalla: {
-    padding: 16,
-  },
-});

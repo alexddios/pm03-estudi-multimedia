@@ -1,6 +1,7 @@
 // useEffect ejecuta código solo cuando aparece el componente
 import {useEffect, useRef, useState} from 'react';
-import {Alert, Animated, Button, StyleSheet, Text, View} from 'react-native';
+import { Alert, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 // Librería de los apuntes para grabar y reproducir audio
 import {
   RecordingPresets,
@@ -11,7 +12,18 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
-import { colores } from '../constants/colores';
+import { apartados, colores, radio } from '../constants/colores';
+import Tarjeta from './ui/Tarjeta';
+import Boton from './ui/Boton';
+import Aviso from './ui/Aviso';
+
+const COLOR = apartados.audio.color;
+
+// 65300 ms → "1:05"
+function minutos(segundos) {
+  const s = Math.floor(segundos);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
 
 export default function DemoAudio() {
   // Demo 3a: la grabadora y su estado (isRecording, durationMillis)
@@ -111,68 +123,137 @@ export default function DemoAudio() {
     return () => bucle.stop(); // limpieza al desmontar
   }, [escala,estadoGrabadora.isRecording]);
 
+  const grabando = estadoGrabadora.isRecording;
+
   return (
     <View style={styles.audio}>
-      <Text style={styles.subtitulo}>Grabar y reproducir</Text>
-
-      <Button title="Grabar" onPress={iniciar} disabled={sinPermiso}/>
-      <Button title="Detener" onPress={detener} disabled={!estadoGrabadora.isRecording} />
-      {/* Contador: solo se ve mientras se graba */}
-      {estadoGrabadora.isRecording && (
-          <View>
-            <Text style={styles.texto}>Grabando... {(estadoGrabadora.durationMillis/1000).toFixed(1)} s</Text>
-            <Animated.View style={[styles.circulo, { transform: [{ scale: escala }] }]} />
-          </View>
-      )}
-      {/* Explica por qué el botón Grabar está desactivado */}
-      {sinPermiso && (
-          <Text style={styles.texto}>
-            No se puede grabar porque falta el permiso del micrófono. Actívalo en los
-            ajustes del móvil (permisos de la app) y vuelve a abrir la aplicación.
-          </Text>
-      )}
-      {uriGrabacion && (
-        <View style={styles.audio}>
-          <Button title="Reproducir" onPress={reproducir} />
-          {/* toFixed(1) = mostrar con 1 decimal */}
-          <Text style={styles.texto}>
-            {estado.currentTime.toFixed(1)} / {estado.duration.toFixed(1)} s
-          </Text>
+      <Tarjeta titulo="Grabar" ayuda="Pulsa el micrófono para empezar y el cuadrado para parar" icono="mic" color={COLOR}>
+        <View style={styles.zonaGrabar}>
+          {/* El círculo de detrás late mientras se graba (F5) */}
+          {grabando && <Animated.View style={[styles.latido, { transform: [{ scale: escala }] }]} />}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={grabando ? 'Detener' : 'Grabar'}
+            disabled={sinPermiso}
+            onPress={grabando ? detener : iniciar}
+            style={({ pressed }) => [
+              styles.botonGrabar,
+              grabando && styles.botonGrabando,
+              sinPermiso && styles.desactivado,
+              pressed && styles.pulsado,
+            ]}
+          >
+            <Ionicons name={grabando ? 'stop' : 'mic'} size={34} color={colores.sobreColor} />
+          </Pressable>
         </View>
-      )}
-      {/* Lista de notas: cada una con su botón Reproducir / Pausa */}
-      {listaNotas.map((nota) =>(
-          <View key={nota.uri}>
-            <Text style={styles.texto}>
-              Nota {(nota.duracion/1000).toFixed(1)} s
+        {/* Contador: solo se ve mientras se graba */}
+        <Text style={[styles.contador, grabando && { color: COLOR }]}>
+          {grabando ? 'Grabando… ' + (estadoGrabadora.durationMillis / 1000).toFixed(1) + ' s' : 'Listo para grabar'}
+        </Text>
+        {/* Explica por qué el botón Grabar está desactivado */}
+        {sinPermiso && (
+          <Aviso
+            texto={
+              'No se puede grabar porque falta el permiso del micrófono. Actívalo en los ' +
+              'ajustes del móvil (permisos de la app) y vuelve a abrir la aplicación.'
+            }
+          />
+        )}
+      </Tarjeta>
+
+      {uriGrabacion && (
+        <Tarjeta titulo="Última grabación" icono="play" color={COLOR}>
+          <View style={styles.reproductor}>
+            <Boton titulo="Reproducir" icono="play" color={COLOR} pequeno onPress={reproducir} />
+            <View style={styles.barra}>
+              {/* El ancho de la parte rellena es el % que lleva sonado */}
+              <View
+                style={[
+                  styles.relleno,
+                  { width: estado.duration > 0 ? `${Math.min(100, (estado.currentTime / estado.duration) * 100)}%` : '0%' },
+                ]}
+              />
+            </View>
+            {/* toFixed(1) = mostrar con 1 decimal */}
+            <Text style={styles.tiempo}>
+              {estado.currentTime.toFixed(1)} / {estado.duration.toFixed(1)} s
             </Text>
-            <Button title= {nota.uri === uriNotaPuesta && estado.playing ? 'Pausa': 'Reproducir'} onPress={() => reproducirNota(nota)}></Button>
           </View>
-        ))}
+        </Tarjeta>
+      )}
+
+      <Tarjeta
+        titulo="Mis notas de voz"
+        ayuda={listaNotas.length === 0 ? 'Aún no has grabado ninguna' : listaNotas.length + ' guardadas en esta sesión'}
+        icono="list"
+        color={COLOR}
+      >
+        {/* Lista de notas: cada una con su botón Reproducir / Pausa */}
+        {listaNotas.map((nota, i) => {
+          const sonando = nota.uri === uriNotaPuesta && estado.playing;
+          return (
+            <View key={nota.uri} style={[styles.nota, sonando && styles.notaSonando]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={sonando ? 'Pausa' : 'Reproducir'}
+                onPress={() => reproducirNota(nota)}
+                style={({ pressed }) => [styles.botonNota, pressed && styles.pulsado]}
+              >
+                <Ionicons name={sonando ? 'pause' : 'play'} size={18} color={colores.sobreColor} />
+              </Pressable>
+              <Text style={styles.nombreNota}>Nota {i + 1}</Text>
+              <Text style={styles.duracionNota}>{minutos(nota.duracion / 1000)}</Text>
+            </View>
+          );
+        })}
+      </Tarjeta>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  audio: {
-    width: '100%',
+  audio: { width: '100%', gap: 16 },
+  zonaGrabar: { height: 130, justifyContent: 'center', alignItems: 'center' },
+  latido: {
+    position: 'absolute',
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    backgroundColor: apartados.audio.suave,
+  },
+  botonGrabar: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: COLOR,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  botonGrabando: { backgroundColor: colores.peligro },
+  desactivado: { opacity: 0.35 },
+  pulsado: { opacity: 0.75, transform: [{ scale: 0.96 }] },
+  contador: { textAlign: 'center', fontSize: 15, fontWeight: '700', color: colores.textoSuave, fontVariant: ['tabular-nums'] },
+  reproductor: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  barra: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colores.borde, overflow: 'hidden' },
+  relleno: { height: '100%', backgroundColor: COLOR },
+  tiempo: { fontSize: 13, color: colores.textoSuave, fontVariant: ['tabular-nums'] },
+  nota: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
+    padding: 10,
+    borderRadius: radio.m,
+    backgroundColor: colores.superficieSuave,
   },
-  subtitulo: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
+  notaSonando: { backgroundColor: apartados.audio.suave },
+  botonNota: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLOR,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  texto: {
-    textAlign: 'center',
-    color: colores.textoSuave,
-  },
-  circulo: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignSelf: 'center',
-    marginVertical: 8,
-    backgroundColor: colores.peligro,
-  },
+  nombreNota: { flex: 1, fontSize: 15, fontWeight: '700', color: colores.texto },
+  duracionNota: { fontSize: 14, color: colores.textoSuave, fontVariant: ['tabular-nums'] },
 });
