@@ -1,6 +1,8 @@
-# Estudi Multimedia
+# Estudio Multimedia
 
 App móvil de la UT3 del módulo 0489 (Programación Multimedia y Dispositivos Móviles, CFGS DAM) hecha con **React Native y Expo SDK 58** (JavaScript). Integra imágenes, audio, vídeo y animaciones. El enunciado está en [`docs/UT3_practica_final.md`](docs/UT3_practica_final.md).
+
+**Pruébala en el navegador:** [alexddios.github.io/proyectos/estudi-multimedia](https://alexddios.github.io/proyectos/estudi-multimedia) (la misma app exportada para la web, dentro de un marco de móvil).
 
 ## Qué hace la app
 
@@ -39,6 +41,7 @@ Después, escanea el QR con Expo Go, o pulsa `a` para abrir el emulador de Andro
 | `expo-audio` | ~58.0.12 | Grabar y reproducir notas de voz |
 | `expo-video` | ~58.0.14 | Reproducir vídeo local, remoto y HLS |
 | `expo-asset` | ~58.0.21 | Cargar el vídeo local de `assets/` |
+| `@expo/vector-icons` | ^15.0.2 | Iconos (solo Ionicons) |
 
 ## Entorno de ejecución (Expo Go o development build)
 
@@ -51,11 +54,21 @@ Después, escanea el QR con Expo Go, o pulsa `a` para abrir el emulador de Andro
 
 | Permiso | Dónde se pide | Para qué | Si se deniega |
 |---|---|---|---|
-| Galería | Pantalla Imágenes, «Elegir de la galería» | Elegir hasta 3 fotos | Mensaje «Permiso denegado: sin acceso a la galería» |
-| Cámara | Pantalla Imágenes, «Hacer una foto» | Hacer una foto | Mensaje «Permiso denegado: sin acceso a la cámara» |
+| Galería | Pantalla Imágenes, botón «Galería» | Elegir hasta 3 fotos | Mensaje «Permiso denegado: sin acceso a la galería» |
+| Cámara | Pantalla Imágenes, botón «Cámara» | Hacer una foto | Mensaje «Permiso denegado: sin acceso a la cámara» |
 | Micrófono | Pantalla Audio, al abrirla | Grabar notas de voz | Botón «Grabar» desactivado y texto que explica el motivo |
 
 No se pide ningún otro permiso. Los vídeos remotos solo necesitan conexión a internet.
+
+## Diseño
+
+- **Componentes propios** en `src/components/ui` (`Boton`, `Tarjeta`, `Aviso` y `Pantalla`) en lugar de `<Button>`, que no se puede personalizar. Cada pantalla se monta con tarjetas, una por cosa que se puede hacer.
+- **Un color por apartado**, definido una sola vez en `src/constants/colores.js`: Imágenes rosa, Audio naranja, Vídeo azul y Animación verde. Lo usan la barra de navegación, los botones y los iconos de esa pantalla.
+- **Inicio** con cabecera violeta y una tarjeta por apartado con su icono, su color y una línea que explica qué hace.
+- **Controles reconocibles:** botón de grabar redondo que late mientras graba, reproductor con −10 s / +10 s y una píldora con el estado, y selector de fuente con la opción elegida rellena.
+- **Laboratorio de formatos** como tabla con cabecera, filas alternas y la versión más ligera resaltada.
+- **Iconos de Ionicons**, importados solos (`@expo/vector-icons/Ionicons`) para que la versión web no cargue las demás fuentes de iconos.
+- **Pantallas anchas:** el contenido no pasa de 640 px y se centra.
 
 ## Gestión de errores
 
@@ -87,9 +100,14 @@ src/
 │   ├── Laboratorio.jsx    # Redimensionar, recortar y convertir
 │   ├── DemoAudio.jsx      # Grabar y reproducir
 │   ├── DemoVideo.jsx      # Vídeo local, remoto y HLS
-│   └── DemoAnimacion.jsx  # Entrada animada y bucle
+│   ├── DemoAnimacion.jsx  # Entrada animada y bucle
+│   └── ui/                # Piezas comunes de la interfaz
+│       ├── Boton.jsx      # Botón (principal, secundario, suave), del color del apartado
+│       ├── Tarjeta.jsx    # Bloque con título, icono y ayuda
+│       ├── Aviso.jsx      # Mensaje de error o de información
+│       └── Pantalla.jsx   # Fondo, scroll y ancho máximo
 └── constants/
-    └── colores.js         # Colores comunes
+    └── colores.js         # Colores, radios, sombra y color de cada apartado
 assets/                    # Iconos y vídeo local
 docs/
 └── UT3_practica_final.md  # Enunciado de la práctica
@@ -116,11 +134,11 @@ La escala usa una **interpolación**: el mismo valor `aparicion` (de 0 a 1) cont
 
 ## Laboratorio de formatos (F2)
 
-El botón «Laboratorio de formatos» genera 9 versiones de la imagen: tres anchos (1600, 800 y 400 px) y, para cada uno, JPEG con calidad 0.8, JPEG con calidad 0.4 y WebP con calidad 0.6. Cada fila muestra formato, calidad, dimensiones y KB.
+El botón «Generar la tabla» de la tarjeta «Laboratorio de formatos» genera 9 versiones de la imagen: tres anchos (1600, 800 y 400 px) y, para cada uno, JPEG con calidad 0.8, JPEG con calidad 0.4 y WebP con calidad 0.6. Cada fila muestra formato, calidad, dimensiones y KB, y la más ligera sale resaltada.
 
 ### Medidas
 
-Imagen original vertical hecha con el móvil. Resultado del botón «Laboratorio de formatos»:
+Imagen original vertical hecha con el móvil. Resultado de «Generar la tabla»:
 
 | Formato y calidad | Ancho | Dimensiones | Tamaño |
 |---|---|---|---|
