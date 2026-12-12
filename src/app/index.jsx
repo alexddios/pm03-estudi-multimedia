@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { apartados, colores, radio, sombra } from '../constants/colores';
 
 // Lo que se ve en cada tarjeta: a qué pantalla va y una frase de lo que hay dentro

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { colores, radio } from '../../constants/colores';
 
 // Mensaje destacado: 'error' (rojo, por ejemplo un permiso denegado) o 'info' (violeta).

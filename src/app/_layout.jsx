@@ -2,7 +2,7 @@
 import { router, Stack } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { apartados, colores } from '../constants/colores';
 
 // Vuelve a la pantalla anterior. Si no hay (p. ej. al recargar la web), va al inicio

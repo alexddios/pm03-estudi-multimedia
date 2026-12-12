@@ -1,7 +1,7 @@
 // useEffect ejecuta código solo cuando aparece el componente
 import {useEffect, useRef, useState} from 'react';
 import { Alert, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 // Librería de los apuntes para grabar y reproducir audio
 import {
   RecordingPresets,

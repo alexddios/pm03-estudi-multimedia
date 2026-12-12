@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { apartados, colores, radio } from '../constants/colores';
 import Tarjeta from './ui/Tarjeta';
 import Boton from './ui/Boton';

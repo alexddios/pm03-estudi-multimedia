@@ -1,7 +1,7 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState,useRef,useEffect } from 'react';
 import { Alert, Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 // Librerías de los apuntes: una modifica imágenes y la otra lee archivos
 import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';

@@ -1,7 +1,7 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 // Librería de los apuntes para usar la galería y la cámara
 import * as ImagePicker from 'expo-image-picker';
 import Laboratorio from '../components/Laboratorio';

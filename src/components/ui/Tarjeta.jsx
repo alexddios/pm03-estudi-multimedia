@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { colores, radio, sombra } from '../../constants/colores';
 
 // Bloque blanco con título, icono y una línea de ayuda opcional.
