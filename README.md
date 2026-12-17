@@ -221,3 +221,7 @@ Dispositivo: móvil Android con Expo Go. Emulador: Android Studio (Medium Phone,
 - **Sin development build ni iOS:** no se han comprobado los textos de permisos en una app instalada ni en iOS. En `app.json` solo están configurados los plugins `expo-audio`, `expo-asset`, `expo-video` y `expo-router`; para una app instalada habría que revisar los textos de permisos de cámara y galería.
 - **Estado entre pantallas:** al volver al inicio se pierden las imágenes elegidas y la lista de notas, porque cada pantalla guarda su propio estado.
 - **Medidas de la web:** en el navegador el tamaño de los archivos se lee con `fetch`, porque `File` de `expo-file-system` no funciona allí.
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE) © 2026 Álex De Dios.
